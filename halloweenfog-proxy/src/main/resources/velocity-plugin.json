@@ -1,0 +1,9 @@
+{
+  "id": "halloweenfog",
+  "name": "HalloweenFog",
+  "version": "0.3.0",
+  "description": "バックエンドのバイオーム判定に応じて統合版へ霧を送る",
+  "authors": ["Nyapico_"],
+  "dependencies": [{"id": "geyser", "optional": true}],
+  "main": "net.halloweenfog.proxy.HalloweenFogProxy"
+}

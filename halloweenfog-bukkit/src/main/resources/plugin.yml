@@ -1,0 +1,16 @@
+name: HalloweenFog
+version: 0.3.0
+main: net.halloweenfog.bukkit.HalloweenFogPlugin
+api-version: '1.21'
+authors: [Nyapico_]
+description: 対象ワールドのプレイヤーにボスバーとGeyserでハロウィンの霧を出す
+softdepend: [Geyser-Spigot]
+commands:
+  hwfog:
+    description: ハロウィンの霧の状態確認・再読込・送信確認
+    usage: /hwfog status|reload|on <player>|off <player>
+    permission: halloweenfog.admin
+permissions:
+  halloweenfog.admin:
+    description: ハロウィンの霧を管理する
+    default: op

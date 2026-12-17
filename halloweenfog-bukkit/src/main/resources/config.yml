@@ -1,0 +1,20 @@
+# このワールドにいる間だけ霧を出す（大文字小文字は区別しない）。
+worlds: ["hub"]
+check-interval-ticks: 10
+# 霧の濃さ。対象ワールドにいる間だけ、送る描画距離をこのチャンク数に縮める（0 なら変えない、2〜32）。
+# ボスバーの霧は「描画距離の 5%〜50%」に出るので、3 なら約 2〜24 ブロック、2 なら約 2〜16 ブロック。
+view-distance: 3
+bossbar:
+  # false ならボスバーを出さず、Java 版の霧も出ない。
+  enabled: true
+  title: "🎃 ハロウィンイベント開催中"
+  # org.bukkit.boss.BarColor / BarStyle の名前。
+  color: PURPLE
+  style: SOLID
+  progress: 1.0
+# 統合版に送る霧。複数指定できる。
+fog-ids: ["minecraft:fog_pale_garden"]
+# auto: Geyser API が使えれば local、無ければ proxy。
+mode: auto
+# on/off の切り替えを info ログに出す。
+debug: false

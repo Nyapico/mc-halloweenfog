@@ -1,0 +1,73 @@
+# ハロウィンのお化け（宙に浮く頭）
+#
+#   /hwghost <skeleton|ghast|wither|pumpkin>   足元から 1.5 ブロック上に1体置く
+#   /hwghost clear [<半径>]                    周り（既定 5 ブロック）のお化けを消す
+#   /hwghost count                             読み込まれているお化けの数
+#
+# お化けは item_display（タグ hw）。頭は 180 度回して顔を正面に向け、billboard center で常に見る人の方を向く。
+# 2 秒ごとに上下させる。動きはクライアント側で補間されるので滑らか。
+# 全員が同じ拍で動くと機械っぽいので、置くときに hwbob / hwbob2 を半々に振り、逆の拍で動かす。
+# 片付けはタグで一括: /minecraft:kill @e[tag=hw]
+
+options:
+	up: 0.35
+	down: -0.05
+	permission: halloween.admin
+
+every 2 seconds:
+	if {-hw::phase} is true:
+		set {-hw::phase} to false
+	else:
+		set {-hw::phase} to true
+	loop all item displays:
+		if loop-entity has scoreboard tag "hwbob":
+			set {_up} to {-hw::phase}
+		else if loop-entity has scoreboard tag "hwbob2":
+			set {_up} to true
+			if {-hw::phase} is true:
+				set {_up} to false
+		else:
+			continue
+		set interpolation delay of loop-entity to 0 ticks
+		set interpolation duration of loop-entity to 2 seconds
+		if {_up} is true:
+			set display translation of loop-entity to vector(0, {@up}, 0)
+		else:
+			set display translation of loop-entity to vector(0, {@down}, 0)
+
+command /hwghost <text> [<number>]:
+	permission: {@permission}
+	trigger:
+		if arg-1 is "clear":
+			set {_r} to arg-2 ? 5
+			execute console command "minecraft:execute at %uuid of player% run minecraft:kill @e[tag=hw,distance=..%{_r}%]"
+			send "&7半径 %{_r}% ブロックのお化けを消しました"
+			stop
+		if arg-1 is "count":
+			set {_n} to 0
+			loop all item displays:
+				loop-entity has scoreboard tag "hw"
+				add 1 to {_n}
+			send "&7読み込まれているお化け: %{_n}% 体"
+			stop
+		# 頭の種類ごとの item と回転（ジャック・オ・ランタンだけは回さなくても正面を向き、大きさも半分）
+		set {_rot} to "[0f,1f,0f,0f]"
+		set {_scale} to "1f"
+		if arg-1 is "skeleton":
+			set {_item} to "{id:""minecraft:skeleton_skull"",count:1}"
+		else if arg-1 is "ghast":
+			set {_item} to "{id:""minecraft:player_head"",count:1,components:{""minecraft:profile"":{name:""MHF_Ghast""}}}"
+		else if arg-1 is "wither":
+			set {_item} to "{id:""minecraft:wither_skeleton_skull"",count:1}"
+		else if arg-1 is "pumpkin":
+			set {_item} to "{id:""minecraft:jack_o_lantern"",count:1}"
+			set {_rot} to "[0f,0f,0f,1f]"
+			set {_scale} to "0.5f"
+		else:
+			send "&c/hwghost <skeleton|ghast|wither|pumpkin|clear|count>"
+			stop
+		set {_tag} to "hwbob"
+		if a random integer between 1 and 2 is 2:
+			set {_tag} to "hwbob2"
+		execute console command "minecraft:execute at %uuid of player% run minecraft:summon minecraft:item_display ~ ~1.5 ~ {Tags:[""hw"",""%{_tag}%""],item:%{_item}%,item_display:""head"",billboard:""center"",transformation:{translation:[0f,0f,0f],left_rotation:%{_rot}%,right_rotation:[0f,0f,0f,1f],scale:[%{_scale}%,%{_scale}%,%{_scale}%]}}"
+		send "&7%arg-1% を置きました（%{_tag}%）"
